@@ -3,6 +3,7 @@ import { installAiFallback } from "./ai-providers.js/ai-providers.js";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import App from "../an-personal-assistant.jsx";
+import ResearchPortfolio, { PortfolioNavigation } from "./ResearchPortfolio.jsx";
 import { cloudStorage } from "./cloud-storage.js";
 
 const nativeFetch = window.fetch.bind(window);
@@ -89,6 +90,7 @@ function AccessGate() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [showAccountTools, setShowAccountTools] = useState(false);
+  const [portfolioOpen, setPortfolioOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = cloudStorage.subscribe(setStatus);
@@ -142,7 +144,11 @@ function AccessGate() {
       Some cloud records could not be loaded. Affected records cannot be saved or overwritten. {status.sync.errors?.length ? status.sync.errors.join(" ") : "Open account and sync tools for details."}
       {" "}<button onClick={() => setShowAccountTools(true)} style={{ border: "1px solid #D7B76A", background: "#fff", borderRadius: 4, padding: "4px 8px", cursor: "pointer" }}>View sync details</button>
     </div>}
-    <ModuleErrorBoundary key={status.user.uid}><App /></ModuleErrorBoundary>
+    <ModuleErrorBoundary key={status.user.uid}>
+      <PortfolioNavigation.Provider value={() => { setPortfolioOpen(true); window.scrollTo(0, 0); }}>
+        {portfolioOpen ? <ResearchPortfolio onBack={() => { setPortfolioOpen(false); window.scrollTo(0, 0); }} /> : <App />}
+      </PortfolioNavigation.Provider>
+    </ModuleErrorBoundary>
   </React.Fragment>;
 }
 

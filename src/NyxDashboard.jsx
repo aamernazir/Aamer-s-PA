@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import { PortfolioNavigation } from "./ResearchPortfolio.jsx";
 import {
   Award,
   Boxes,
@@ -570,7 +571,9 @@ export default function NyxDashboard({ onOpenModule, modules = [] }) {
     dashboardTileValues[id] = { value: sectionCount((candidate) => candidate.trim().toLowerCase() === section.toLowerCase()), detail: period === "career" ? "CV entries" : `CV entries · ${period}`, module: "archive", route: id };
   });
 
+  const openPortfolio = useContext(PortfolioNavigation);
   const navModules = [{ id: "home", name: "Nyx Dashboard", icon: LayoutDashboard }, ...modules];
+  if (openPortfolio) navModules.push({ id: "portfolio", name: "Research Portfolio", icon: Target });
   async function saveDashboardTile(index, nextId) {
     const next = [...selectedDashboardTiles];
     next[index] = nextId;
@@ -603,7 +606,7 @@ export default function NyxDashboard({ onOpenModule, modules = [] }) {
   return <main className="nyx-page"><div className="nyx-workspace">
     <aside className="nyx-left-rail" aria-label="Operational modules">
       <button className="nyx-side-brand" onClick={() => { setActiveNav("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Nyx dashboard home"><span>N</span><small>PA</small></button><div className="nyx-brand-name">Nyx</div><div className="nyx-brand-subtitle">Aamer's<br />Personal Assistant</div><div className="nyx-side-label">OPERATIONAL MODULES</div>
-      <nav className="nyx-side-nav">{navModules.map((module) => { const Icon = module.icon; const isActive = activeNav === module.id; return <button key={module.id} className={`nyx-side-nav-item ${isActive ? "is-active" : ""}`} onClick={() => module.id === "home" ? (setActiveNav("home"), window.scrollTo({ top: 0, behavior: "smooth" })) : openModule(module.id)} title={module.name} aria-current={isActive ? "page" : undefined}><Icon size={18} /><span>{module.name}</span>{module.id !== "home" && <small>{loading ? "…" : moduleLiveSummary(module, raw)}</small>}</button>; })}</nav>
+      <nav className="nyx-side-nav">{navModules.map((module) => { const Icon = module.icon; const isActive = activeNav === module.id; return <button key={module.id} className={`nyx-side-nav-item ${isActive ? "is-active" : ""}`} onClick={() => module.id === "home" ? (setActiveNav("home"), window.scrollTo({ top: 0, behavior: "smooth" })) : module.id === "portfolio" ? openPortfolio() : openModule(module.id)} title={module.name} aria-current={isActive ? "page" : undefined}><Icon size={18} /><span>{module.name}</span>{!["home", "portfolio"].includes(module.id) && <small>{loading ? "…" : moduleLiveSummary(module, raw)}</small>}</button>; })}</nav>
       <div className="nyx-side-user"><span>AN</span><div><strong>Prof. Aamer Nazir</strong><small>aamernazir.an@gmail.com</small></div></div><button className="nyx-settings-button"><Wrench size={17} />Settings</button>
     </aside>
     <section className="nyx-main-column">
